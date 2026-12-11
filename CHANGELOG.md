@@ -1,3 +1,36 @@
+# 6.0.0 (Jonchée)
+
+### Release date 2026/12/10
+
+**Features**
+
+- **AI disclosure**. While the respondent is a bot, the conversation footer shows "You're chatting with an AI" (EU AI Act compliance).
+- **Unread messages**.
+  - The chat button badge shows how many respondent messages arrived while the chatbox was closed.
+  - When the chatbox opens, a divider sits above the first unread message, and the conversation scrolls to it.
+
+**Bug fixes**
+
+- (Android) Fix a crash at the first use of the SDK when the device language has a three-letter code, such as Filipino (`fil`), Hawaiian (`haw`) or Cantonese (`yue`).
+- (Android) Fix two conversations being created, and `onOngoingConversationUpdated` being called twice, when the visitor sent two messages in a row before the first conversation was created.
+- (Android) Fix the error screen shown after a logout or a chatbox close while the connection was still opening.
+- (Android) Fix `onNewMessageReceived` being called again for old messages each time the SDK joined a conversation.
+- (Android) Fix multiple visitor messages sent in a quick row, sometimes being received in a different order.
+- (iOS) Fix various potential data races and thread safety issues.
+
+**Dependencies**
+
+- (iOS) The plugin is now a Swift package. It is installed through React Native's Swift Package Manager support instead of CocoaPods. See `UPGRADING.md`.
+
+This version requires React Native 0.89 with Swift Package Manager on iOS. Apps that build iOS with CocoaPods must stay on 5.2.0.
+
+- React Native `0.87.1` > `0.89.0`
+- React `19.2.3` > `19.3.0`
+- Kotlin `2.2.0` > `2.3.21`
+- Android `targetSdk` `36` > `37`
+- iAdvize iOS SDK `3.2.0` > `3.2.1`, now resolved from `github.com/iadvize/iadvize-ios-sdk` through Swift Package Manager
+- iAdvize Android SDK `3.2.1` > `3.2.2`
+
 # 5.2.0 (Jonchée)
 
 ### Release date 2026/09/14

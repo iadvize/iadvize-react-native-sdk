@@ -1,3 +1,37 @@
+## 5.2.0 > 6.0.0
+
+### Swift Package Manager is now required on iOS
+
+The iOS part of the plugin is now a Swift package (`ios/Package.swift`), installed through React Native's Swift Package Manager (SPM) support. CocoaPods is no longer supported. Your app needs:
+
+- **React Native 0.89 or higher, with SPM enabled.** SPM is the default for apps created with React Native 0.89. If your app still builds iOS with CocoaPods, migrate it first (below) or stay on plugin 5.2.0.
+- **iOS 15.1 or higher**, React Native 0.89's minimum.
+
+To move an existing app from CocoaPods to SPM, run this from the app root:
+
+```sh
+npx react-native spm add --deintegrate
+```
+
+It removes CocoaPods from the Xcode project and adds the Swift packages. Open `ios/<YourApp>.xcodeproj` from now on, not the `.xcworkspace`. Once you have checked that the app builds, delete `Podfile`, `Podfile.lock` and the `.xcworkspace`.
+
+After a fresh clone or a `node_modules` reinstall, regenerate the packages the Xcode project points to before building with `xcodebuild`:
+
+```sh
+npx react-native spm update
+```
+
+Every native library in your app needs SPM support too. If one has none, React Native's build stops and tells you which library and how to scaffold a `Package.swift` for it.
+
+The plugin still contains `iadvize-react-native-sdk.podspec`. React Native's CLI only detects an iOS library when it has one, so the file has to stay, but installing the plugin through CocoaPods is not supported.
+
+### Android
+
+- **`targetSdk` 37**, the React Native 0.89 template default.
+- **Kotlin 2.3.21**, the React Native 0.89 template default.
+- **Android Gradle Plugin 9.1 or higher and Kotlin 2.3 or higher**, required by the iAdvize Android SDK 3.2.2.
+- The AGP 9 flags from 5.2.0 (`android.builtInKotlin=false`, `android.newDsl=false`) are still needed.
+
 ## 5.1.0 > 5.2.0
 
 ### React Native 0.87 is now required

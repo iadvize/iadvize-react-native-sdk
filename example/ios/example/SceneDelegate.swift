@@ -1,33 +1,56 @@
-import UIKit
+import React
 import React_RCTAppDelegate
+import ReactAppDependencyProvider
+import UIKit
 
-// The iOS 26 SDK (Xcode 27) makes the UIScene life cycle mandatory: the window is created here and
-// React Native started from the scene rather than the app delegate. React Native ships no scene
-// support through 0.87, so this adoption is manual and should be re-synced once RN templates it
-// upstream. See https://github.com/expo/expo/issues/46664
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
+  var reactNativeFactory: RCTReactNativeFactory?
 
   func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
-    guard let windowScene = scene as? UIWindowScene,
-          let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-          let factory = appDelegate.reactNativeFactory else {
+    guard let windowScene = scene as? UIWindowScene else {
       return
     }
 
-    let window = UIWindow(windowScene: windowScene)
-    self.window = window
-    // Keep AppDelegate.window pointing at the live window: code that predates scenes still reads it.
-    appDelegate.window = window
-
-    factory.startReactNative(
+    dependencyProvider = RCTAppDependencyProvider()
+    reactNativeFactory = RCTReactNativeFactory(delegate: self)
+    window = UIWindow(windowScene: windowScene)
+    
+    #if DEBUG
+    let devMenuConfiguration = RCTDevMenuConfiguration(
+      devMenuEnabled: true,
+      shakeGestureEnabled: true,
+      keyboardShortcutsEnabled: true
+    )
+    reactNativeFactory?.devMenuConfiguration = devMenuConfiguration
+    #endif
+    
+    reactNativeFactory?.startReactNative(
       withModuleName: "example",
       in: window,
-      launchOptions: appDelegate.launchOptions
+      connectionOptions: connectionOptions
     )
+
+   
+  }
+
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    RCTLinkingManager.scene(scene, openURLContexts: URLContexts)
+  }
+
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    RCTLinkingManager.scene(scene, continue: userActivity)
+  }
+
+  override func bundleURL() -> URL? {
+    #if DEBUG
+    RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+    #else
+    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    #endif
   }
 }
